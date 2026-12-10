@@ -3,7 +3,6 @@ use crate::analytics::read_records;
 use crate::utils::{first_str, record_time};
 use chrono::{Local, TimeDelta, Utc};
 use clap::Parser;
-use clap_repl::{ClapEditor, ReadCommandOutput};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 use sysinfo::{ProcessesToUpdate, System};
@@ -22,29 +21,27 @@ enum Command {
 }
 
 pub fn console(state: AppState) -> bool {
-    let mut rl = ClapEditor::<Command>::builder().build();
-    loop {
-        match rl.read_command() {
-            ReadCommandOutput::Command(cmd) => match cmd {
-                Command::List => list(&state),
-                Command::Reload => reload(&state),
-                Command::Stats { days } => stats(days),
-                Command::Recent { n } => recent(n),
-                Command::Health => health(),
-                Command::Quit => return true,
-            },
-            ReadCommandOutput::EmptyLine => {}
-            ReadCommandOutput::ClapError(e) => {
+    for line in std::io::stdin().lines() {
+        let Ok(line) = line else { break };
+        if line.trim().is_empty() {
+            continue;
+        }
+
+        let args = std::iter::once("").chain(line.split_whitespace());
+        match Command::try_parse_from(args) {
+            Ok(Command::List) => list(&state),
+            Ok(Command::Reload) => reload(&state),
+            Ok(Command::Stats { days }) => stats(days),
+            Ok(Command::Recent { n }) => recent(n),
+            Ok(Command::Health) => health(),
+            Ok(Command::Quit) => return true,
+            Err(e) => {
                 let _ = e.print();
             }
-            ReadCommandOutput::ShlexError => println!("Invalid quoting."),
-            ReadCommandOutput::ReedlineError(e) => {
-                tracing::warn!("console unavailable, serving without it: {e}");
-                return false;
-            }
-            ReadCommandOutput::CtrlC | ReadCommandOutput::CtrlD => return true,
         }
     }
+    tracing::warn!("console input closed, serving without it");
+    false
 }
 
 fn list(state: &AppState) {

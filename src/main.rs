@@ -51,8 +51,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .read()
         .map_err(|_| std::io::Error::other("config lock poisoned"))?
         .port;
+    let address = format!("0.0.0.0:{port}");
 
-    let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}")).await?;
+    let listener = tokio::net::TcpListener::bind(address.clone()).await?;
     let app = Router::new()
         .route("/health", get(|| async { "OK" }))
         .route("/pack/{pack}", get(pack_request))
@@ -63,6 +64,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         app.into_make_service_with_connect_info::<SocketAddr>(),
     )
     .await?;
+
+    tracing::info!("Listening on {address}");
     Ok(())
 }
 
