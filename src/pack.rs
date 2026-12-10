@@ -1,30 +1,14 @@
-use crate::utils::format_bytes;
 use crate::crypto::{stream_file_sha1, text_to_uuid};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use tabled::Tabled;
 use tokio::fs;
 
-#[derive(Tabled)]
 pub struct Pack {
     pub name: String,
     pub sha1: String,
     pub uuid: String,
-
-    #[tabled(display = "format_bytes")]
     pub size: u64,
-
-    #[tabled(skip)]
     pub path: PathBuf,
-}
-
-#[derive(Tabled)]
-pub struct PackInfo<'a> {
-    #[tabled(inline)]
-    pub(crate) pack: &'a Pack,
-
-    #[tabled(rename = "public url")]
-    pub url: String,
 }
 
 pub async fn load_pack(path: &Path) -> std::io::Result<Pack> {

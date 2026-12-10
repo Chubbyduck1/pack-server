@@ -1,13 +1,11 @@
 use crate::AppState;
 use crate::analytics::read_records;
-use crate::utils::{first_str, record_time};
+use crate::utils::{first_str, format_bytes, record_time};
 use chrono::{Local, TimeDelta, Utc};
 use clap::Parser;
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 use sysinfo::{ProcessesToUpdate, System};
-use tabled::Table;
-use crate::pack::PackInfo;
 
 #[derive(Debug, Parser)]
 #[command(name = "")]
@@ -47,12 +45,13 @@ pub fn console(state: AppState) -> bool {
 fn list(state: &AppState) {
     tracing::info!("Listing packs...");
     let public_url = state.config.read().unwrap().public_url.clone();
-    println!("{}", Table::new(state.packs.blocking_read().values()
-        .map(|pack| PackInfo {
-            pack,
-            url: format!("{public_url}/{}", pack.name),
-        })
-    ))
+
+    for pack in state.packs.blocking_read().values() {
+        tracing::info!("{} ({})", pack.name, format_bytes(&pack.size));
+        tracing::info!("  uuid: {}", pack.uuid);
+        tracing::info!("  sha1: {}", pack.sha1);
+        tracing::info!("  url: {}/{}.zip", public_url, pack.sha1);
+    }
 }
 
 fn reload(state: &AppState) {
