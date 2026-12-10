@@ -1,0 +1,42 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-09T19:20:00-05:00",
+    "name": "Pack Server",
+    "author": "chubbyduck1@proton.me",
+    "description": "Rust resource pack server. Upload the Linux binary to the server root; the port in config.toml is set from the server's allocation on every start.",
+    "features": null,
+    "docker_images": {
+        "Debian": "ghcr.io/parkervcp/yolks:debian"
+    },
+    "file_denylist": [],
+    "startup": "chmod +x ./{{EXECUTABLE}} && ./{{EXECUTABLE}}",
+    "config": {
+        "files": "{\r\n    \"config.toml\": {\r\n        \"parser\": \"file\",\r\n        \"find\": {\r\n            \"port =\": \"port = {{server.build.default.port}}\"\r\n        }\r\n    }\r\n}",
+        "startup": "{\r\n    \"done\": \"Listening on\"\r\n}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# Nothing to download: upload the pack-server binary and config.toml via the file manager or SFTP.\nmkdir -p /mnt/server\n",
+            "container": "ghcr.io/parkervcp/installers:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Executable",
+            "description": "File name of the server binary in the server root.",
+            "env_variable": "EXECUTABLE",
+            "default_value": "pack-server",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:64",
+            "field_type": "text"
+        }
+    ]
+}
