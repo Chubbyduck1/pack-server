@@ -57,7 +57,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let app = Router::new()
         .route("/health", get(|| async { "OK" }))
-        .route("/pack/{pack}", get(pack_request))
+        .route("/{pack}", get(pack_request))
         .layer(TraceLayer::new_for_http().on_response(DefaultOnResponse::new().level(Level::INFO)))
         .with_state(state);
     axum::serve(

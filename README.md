@@ -8,7 +8,7 @@ whether they got the whole pack.
 
 ## Features
 
-- Serves packs at `/pack/<sha1>.zip`, with the SHA-1 and a stable UUID computed for each pack at startup
+- Serves packs at `/<sha1>.zip`, with the SHA-1 and a stable UUID computed for each pack at startup
 - Hot reload of packs and config from the console, with a log of what was added, removed or changed
 - Per-download analytics: player, client IP, Minecraft version, bytes sent and whether the download completed
 - Interactive console for listing packs, reloading, stats and health
@@ -51,7 +51,7 @@ ip_header = ""
 Point `server.properties` at the pack's URL and hash, both shown by `list`:
 
 ```properties
-resource-pack=http://example.com:1234/pack/<sha1>.zip
+resource-pack=http://example.com:1234/<sha1>.zip
 resource-pack-sha1=<sha1>
 ```
 
@@ -68,7 +68,7 @@ servers back-end ip address.
 |------------------------|---------------------------------------------------------|
 | `GET /`                | `Hello from pack-server`                                |
 | `GET /health`          | `OK`, for uptime checks                                 |
-| `GET /pack/<sha1>.zip` | The pack file, or `404` if no loaded pack has that hash |
+| `GET /<sha1>.zip` | The pack file, or `404` if no loaded pack has that hash |
 
 ## Console commands
 
@@ -83,7 +83,7 @@ servers back-end ip address.
 
 ## Analytics
 
-Each request to `/pack/...` adds one JSON line to `analytics.jsonl` in the working directory:
+Each request to `/...` adds one JSON line to `analytics.jsonl` in the working directory:
 
 ```json
 {
